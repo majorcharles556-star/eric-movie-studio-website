@@ -28,6 +28,7 @@ type GeneratedClip = {
 };
 
 type TargetDuration = 30 | 60;
+type AspectRatio = "16:9" | "9:16";
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -43,6 +44,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function App() {
   const [prompt, setPrompt] = useState("");
   const [targetSeconds, setTargetSeconds] = useState<TargetDuration>(30);
+  const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>("");
 
@@ -66,7 +68,12 @@ export default function App() {
     setImageDataUrl(dataUrl);
   }
 
-  async function generateSingleClip(clipNumber: number, total: number, basePrompt: string, refImage: string) {
+  async function generateSingleClip(
+    clipNumber: number,
+    total: number,
+    basePrompt: string,
+    refImage: string
+  ) {
     const shotPrompt =
       total === 1
         ? basePrompt
@@ -78,6 +85,7 @@ export default function App() {
       body: JSON.stringify({
         prompt: shotPrompt,
         imageUrl: refImage,
+        aspectRatio,
       }),
     });
 
@@ -167,7 +175,6 @@ export default function App() {
         );
       }
 
-      // Dynamically loaded so builds still pass if @ffmpeg/ffmpeg isn't installed yet.
       const importer = new Function("pkg", "return import(pkg);") as (pkg: string) => Promise<any>;
       const ffmpegMod = await importer("@ffmpeg/ffmpeg");
       const utilMod = await importer("@ffmpeg/util");
@@ -239,7 +246,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
                 <input
                   type="text"
@@ -258,6 +265,16 @@ export default function App() {
               >
                 <option value={30}>30s (6 clips)</option>
                 <option value={60}>60s (12 clips)</option>
+              </select>
+
+              <select
+                value={aspectRatio}
+                onChange={(e) => setAspectRatio(e.target.value as AspectRatio)}
+                disabled={generating || merging}
+                className="rounded-lg border border-zinc-700 bg-black px-3 py-2.5 text-sm text-white focus:border-white focus:outline-none"
+              >
+                <option value="16:9">Landscape (16:9)</option>
+                <option value="9:16">Portrait (9:16)</option>
               </select>
             </div>
 
@@ -312,7 +329,9 @@ export default function App() {
                 src={mergedVideoUrl}
                 controls
                 playsInline
-                className="aspect-video w-full rounded-lg bg-black"
+                className={`${
+                  aspectRatio === "9:16" ? "mx-auto aspect-[9/16] max-h-96" : "aspect-video"
+                } w-full rounded-lg bg-black`}
               />
             </div>
           )}
@@ -333,7 +352,9 @@ export default function App() {
                       controls
                       playsInline
                       preload="metadata"
-                      className="aspect-video w-full rounded bg-zinc-950"
+                      className={`${
+                        aspectRatio === "9:16" ? "mx-auto aspect-[9/16] max-h-96" : "aspect-video"
+                      } w-full rounded bg-zinc-950`}
                     />
                     <div className="mt-2 flex items-center justify-between text-xs">
                       <span className="text-zinc-300">Clip {clip.index}</span>
