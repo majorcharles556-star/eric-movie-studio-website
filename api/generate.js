@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt, imageUrl, requestId, model } = req.body || {};
+    const { prompt, imageUrl, aspectRatio, requestId, model } = req.body || {};
     const endpoint = model || DEFAULT_MODEL;
     const headers = {
       Authorization: `Key ${process.env.FAL_KEY}`,
@@ -68,13 +68,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Missing image upload" });
     }
 
+    const payload = {
+      prompt,
+      image_url: imageUrl,
+    };
+
+    if (aspectRatio === "9:16" || aspectRatio === "16:9") {
+      payload.aspect_ratio = aspectRatio;
+    }
+
     const submitRes = await fetch(`https://queue.fal.run/${endpoint}`, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        prompt,
-        image_url: imageUrl,
-      }),
+      body: JSON.stringify(payload),
     });
 
     const submitData = await submitRes.json();
