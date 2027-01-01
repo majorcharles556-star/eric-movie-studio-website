@@ -5,19 +5,19 @@ export const STUDIO_VIDEOS = [
     id: "royal-carriage",
     title: "Royal Carriage Scene",
     duration: "0:15",
-    url: "https://res.cloudinary.com/p6xurqnl/video/upload/v1798727439/taaft-video-c79894cc-9fbf-4a30-b717-2550d918bf31.mp4",
-  },
-  {
-    id: "village-market",
-    title: "Village Market Scene",
-    duration: "0:23",
-    url: "https://res.cloudinary.com/p6xurqnl/video/upload/v1798669816/taaft-video-ac7ab0f5-c722-42cb-b094-d40e728ea676.mp4",
+    url: "https://res.cloudinary.com/p6xurqni/video/upload/v1798727439/taaft-video-c79894cc-9fbf-4a30-b717-2550d918bf31.mp4",
   },
   {
     id: "fire-cage",
     title: "Fire Cage Scene",
     duration: "0:15",
-    url: "https://res.cloudinary.com/p6xurqnl/video/upload/v1798669820/taaft-video-61832cae-203f-42da-997e-48369f2c5cce.mp4",
+    url: "https://res.cloudinary.com/p6xurqni/video/upload/v1798669820/taaft-video-61832cae-203f-42da-997e-48369f2c5cce.mp4",
+  },
+  {
+    id: "village-market",
+    title: "Village Market Scene",
+    duration: "0:23",
+    url: "https://res.cloudinary.com/p6xurqni/video/upload/v1798669816/taaft-video-ac7ab0f5-c722-42cb-b094-d40e728ea676.mp4",
   },
 ];
 
@@ -77,7 +77,6 @@ export default function App() {
       const requestId = submitData.requestId;
       const model = submitData.model;
 
-      // Poll up to ~3 minutes
       for (let i = 0; i < 36; i++) {
         await sleep(5000);
         setStatusText("Rendering video...");
@@ -120,7 +119,6 @@ export default function App() {
           <p className="mt-2 text-zinc-400">Image-to-Video Generator & Featured Reels</p>
         </header>
 
-        {/* Image Upload + Prompt Generator */}
         <section className="mx-auto mb-12 max-w-2xl rounded-xl border border-zinc-800 bg-zinc-900 p-5">
           <form onSubmit={handleGenerate} className="space-y-4">
             <div>
@@ -179,7 +177,6 @@ export default function App() {
           )}
         </section>
 
-        {/* Featured Videos */}
         <main className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {STUDIO_VIDEOS.map((video) => (
             <article
